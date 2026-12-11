@@ -1,3 +1,7 @@
+# 2026-11-26 
+# This library has been depricated and replaced with the Nyro Robot class   #
+#############################################################################
+
 """
 move_math.py - the math behind move_to_coordinate, pulled out on its own.
 

@@ -1,0 +1,274 @@
+# nytro_robot.py
+# The Nytro robot: its motors, attachments, color sensors, and where it is.
+# Coach-provided. Students USE this file; they don't need to change it.
+#
+# MAP (BioGlow, blue launch version)
+#   (0, 0) = blue launch corner.  x = cm NORTH,  y = cm WEST.
+#   Heading: 0 = north, 90 = east, 180 = south, 270 = west (225 = southwest)
+#   Locations are (x, y, heading) in cm.  robot.straight() is in mm.
+
+from pybricks.hubs import PrimeHub
+from pybricks.pupdevices import Motor, ColorSensor
+from pybricks.parameters import Port, Direction, Stop, Color
+from pybricks.robotics import DriveBase
+from pybricks.tools import wait
+from umath import atan2, sqrt, degrees, radians, sin, cos
+
+# ---------------- hardware (fixed) ----------------
+LEFT_WHEEL_PORT = Port.A
+RIGHT_WHEEL_PORT = Port.E
+FRONT_MOTOR_PORT = Port.D
+REAR_MOTOR_PORT = Port.C
+LEFT_COLOR_PORT = Port.B
+RIGHT_COLOR_PORT = Port.F
+
+WHEEL_DIAMETER = 85.5    # mm
+WHEEL_TRACK = 141.7      # mm
+
+# ---------------- battery (millivolts) ----------------
+BATTERY_FULL = 8400
+BATTERY_LOW = 6500
+BATTERY_CRITICAL = 6000
+
+# ---------------- attachments (ATTACHMENT degrees) ----------------
+ATTACHMENT_UP = 180   # "as high as possible" -- tune on the robot
+HOME_SPEED = -150     # attachment deg/s toward the ground (flip sign if it goes UP)
+HOME_POWER = 40       # % power limit, so it pushes gently into the ground
+
+# The hub name must contain "nytro", e.g. "Nytro-1"
+CHECK_HUB_NAME = True
+
+
+class Attachment:
+    """One attachment motor. Angles and speeds are ATTACHMENT degrees,
+    using the gear ratio (motor degrees per attachment degree).
+    Use attachment.motor for plain motor degrees."""
+
+    def __init__(self, port, ratio):
+        self.motor = Motor(port, Direction.CLOCKWISE)
+        self.ratio = ratio
+
+    def set_ratio(self, ratio):
+        self.ratio = ratio
+
+    def angle(self):
+        return self.motor.angle() / self.ratio
+
+    def reset_angle(self, angle=0):
+        self.motor.reset_angle(angle * self.ratio)
+
+    def run_to(self, angle, speed=300):
+        """Go to an attachment angle. Use with await."""
+        return self.motor.run_target(speed * self.ratio, angle * self.ratio)
+
+    def run_by(self, angle, speed=300):
+        """Move the attachment by an amount. Use with await."""
+        return self.motor.run_angle(speed * self.ratio, angle * self.ratio)
+
+    async def home(self):
+        """Lower the attachment until it touches the ground, and call that 0.
+        Use with await."""
+        await self.motor.run_until_stalled(HOME_SPEED * self.ratio,
+                                           Stop.COAST, HOME_POWER)
+        self.reset_angle(0)
+
+    def raise_up(self, speed=300):
+        """Raise the attachment to ATTACHMENT_UP (as high as it should go). Use with await."""
+        return self.run_to(ATTACHMENT_UP, speed)
+
+
+class Robot(DriveBase):
+
+    BASIC_GEAR_RATIO = (36 / 28) * (20 / 12)
+    CUSTOM_GEAR_RATIO = (36 / 28) * (28 / 12)
+
+    def __init__(self):
+        self.hub = PrimeHub()
+        self.name = self.hub.system.info()["name"]
+        if CHECK_HUB_NAME and "nytro" not in self.name.lower():
+            raise ValueError("This is Nytro code, but the hub is " + self.name)
+
+        self.left_wheel = Motor(LEFT_WHEEL_PORT, Direction.COUNTERCLOCKWISE)
+        self.right_wheel = Motor(RIGHT_WHEEL_PORT, Direction.CLOCKWISE)
+        super().__init__(self.left_wheel, self.right_wheel,
+                         WHEEL_DIAMETER, WHEEL_TRACK)
+        self.use_gyro(True)
+        self.normal_settings = self.settings()   # remember Pybricks defaults
+
+        self.front_attachment = Attachment(FRONT_MOTOR_PORT, self.BASIC_GEAR_RATIO)
+        self.rear_attachment = Attachment(REAR_MOTOR_PORT, self.BASIC_GEAR_RATIO)
+
+        self.left_color_sensor = ColorSensor(LEFT_COLOR_PORT)
+        self.right_color_sensor = ColorSensor(RIGHT_COLOR_PORT)
+
+        self.location = (0, 0, 0)
+        self.status()
+
+    # ---------------- where am I? ----------------
+    # robot.location is the point MIDWAY BETWEEN THE TWO DRIVE WHEELS
+    # (the rear axle), not the middle of the robot. Measure every START,
+    # END and waypoint to that point. Turning in place spins around it.
+
+    def start_at(self, location):
+        """Robot is placed here by hand (jig, wall, or test spot).
+        Sets the location AND resets the gyro to its heading.
+        Also zeroes both attachments: attachments must be in their start spot.
+        Waits until the robot is sitting still first (light blinks orange)."""
+        self.wait_until_still()
+        self.location = location
+        self.reset(0, location[2])              # drive base heading
+        self.hub.imu.reset_heading(location[2]) # gyro heading
+        self.front_attachment.reset_angle(0)
+        self.rear_attachment.reset_angle(0)
+
+    def wait_until_still(self, max_ms=3000):
+        """Wait until the gyro says the robot is not moving.
+        Blinks the light orange while waiting. Gives up after max_ms."""
+        waited = 0
+        if not self.hub.imu.stationary():
+            print("Robot is moving -- waiting for it to sit still...")
+            self.hub.light.blink(Color.ORANGE, [100, 100])
+        while not self.hub.imu.stationary() and waited < max_ms:
+            wait(10)
+            waited += 10
+        if waited >= max_ms:
+            print("WARNING: robot never sat still. Heading may be off.")
+        wait(200)                       # settle after the button press
+        self.hub.light.on(self.battery_color)
+
+    def heading(self):
+        """Which way the gyro says the robot is facing."""
+        return self.hub.imu.heading()
+
+    # ---------------- speed ----------------
+
+    def set_speed(self, percent):
+        """100 = normal speed. 33 = one third. Also puts back the
+        normal acceleration and turn settings."""
+        speed, accel, turn_rate, turn_accel = self.normal_settings
+        self.settings(speed * percent / 100, accel, turn_rate, turn_accel)
+
+    # ---------------- driving on the map ----------------
+    # Pybricks' map: X = the way the robot faced at heading 0 (north),
+    # Y = 90 degrees to its left (west). That is exactly our map.
+
+    async def turn_to(self, heading):
+        """Turn in place to face a heading (0 = north), the short way."""
+        now = self.heading()
+        target = now + (heading - now + 180) % 360 - 180   # short way round
+        await self.turn(target, absolute=True)
+        self.location = (self.location[0], self.location[1], heading % 360)
+
+    async def face(self, x, y):
+        """Turn in place to face the spot (x, y)."""
+        dx = x - self.location[0]          # cm north
+        dy = y - self.location[1]          # cm west
+        await self.turn_to(degrees(atan2(-dy, dx)))
+
+    async def drive_to(self, x, y):
+        """Face (x, y), then drive straight to it (Pybricks move_by)."""
+        dx = x - self.location[0]          # cm north
+        dy = y - self.location[1]          # cm west
+        if sqrt(dx * dx + dy * dy) < 0.5:
+            return
+        await self.move_by(dx * 10, dy * 10)             # cm -> mm
+        self.location = (x, y, self.heading() % 360)
+
+        # Backup, if move_by ever misbehaves -- the old way:
+        #   await self.face(x, y)
+        #   await self.straight(sqrt(dx * dx + dy * dy) * 10)
+        #   self.location = (x, y, self.location[2])
+
+    # ---------------- tracked moves ----------------
+    # straight() and arc() move the robot like normal, then update
+    # robot.location from how far the wheels went and the gyro.
+    # This is a MEASUREMENT: if the robot pushes a model and the wheels
+    # slip, it will be off. The run file still sets the mission's END.
+
+    async def straight(self, distance, then=Stop.HOLD):
+        """Drive straight (mm). Minus = backward. Updates robot.location."""
+        start = self.distance()
+        before = self.heading()
+        await super().straight(distance, then)
+        self._after_move(self.distance() - start, before, self.heading())
+
+    async def arc(self, radius, angle=None, distance=None, then=Stop.HOLD):
+        """Drive along a circle (Pybricks arc). Updates robot.location."""
+        start = self.distance()
+        before = self.heading()
+        await super().arc(radius, angle, distance, then)
+        self._after_move(self.distance() - start, before, self.heading())
+
+    def _after_move(self, moved_mm, before, after):
+        """Move robot.location by the distance the wheels went.
+        For a curve, use the straight line (chord) between start and end."""
+        turned = radians(after - before)
+        if abs(turned) > 0.001:
+            moved_mm = moved_mm * sin(turned / 2) / (turned / 2)
+        h = radians((before + after) / 2)        # middle heading
+        x = self.location[0] + moved_mm / 10 * cos(h)    # cm north
+        y = self.location[1] - moved_mm / 10 * sin(h)    # cm west
+        self.location = (x, y, after % 360)
+
+    # ---------------- pivots ----------------
+    # A pivot keeps one wheel still and swings the robot around it.
+    # The axle midpoint moves on a circle, so the location is updated here.
+
+    async def pivot_left(self, angle, speed=200):
+        """Swing LEFT by angle degrees around the LEFT wheel.
+        A minus angle swings back the other way (right wheel backward)."""
+        before = self.heading()
+        target = before - angle
+        self.stop()
+        self.left_wheel.hold()
+        self.right_wheel.run(speed if angle > 0 else -speed)
+        while (self.heading() > target) if angle > 0 else (self.heading() < target):
+            await wait(5)
+        self.right_wheel.hold()
+        self._after_pivot(before, self.heading(), +1)
+
+    async def pivot_right(self, angle, speed=200):
+        """Swing RIGHT by angle degrees around the RIGHT wheel.
+        A minus angle swings back the other way (left wheel backward)."""
+        before = self.heading()
+        target = before + angle
+        self.stop()
+        self.right_wheel.hold()
+        self.left_wheel.run(speed if angle > 0 else -speed)
+        while (self.heading() < target) if angle > 0 else (self.heading() > target):
+            await wait(5)
+        self.left_wheel.hold()
+        self._after_pivot(before, self.heading(), -1)
+
+    def _after_pivot(self, before, after, side):
+        """Move robot.location around the still wheel.
+        side = +1 for the left wheel, -1 for the right wheel."""
+        r = WHEEL_TRACK / 20               # half the track, in cm
+        h0, h1 = radians(before), radians(after)
+        # "left of the robot" on our map is (sin h, cos h)
+        x = self.location[0] + side * r * (sin(h0) - sin(h1))
+        y = self.location[1] + side * r * (cos(h0) - cos(h1))
+        self.location = (x, y, after % 360)
+
+    # ---------------- battery ----------------
+
+    def status(self):
+        mv = self.hub.battery.voltage()
+        volts = "{:.2f} V".format(mv / 1000)
+        print("*************************************")
+        print("NYTRO:", self.name)
+        if mv >= BATTERY_FULL:
+            print("Battery: Fully charged", volts)
+            self.battery_color = Color.GREEN
+        elif mv >= BATTERY_LOW:
+            print("Battery: Nominal", volts)
+            self.battery_color = Color.GREEN
+        elif mv >= BATTERY_CRITICAL:
+            print("Battery: LOW - charge after this run", volts)
+            self.battery_color = Color.YELLOW
+        else:
+            print("Battery: WARNING - charge NOW, robot may not work right", volts)
+            self.battery_color = Color.RED
+            self.hub.speaker.beep(1000, 500)
+        print("*************************************")
+        self.hub.light.on(self.battery_color)
