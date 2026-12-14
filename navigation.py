@@ -5,13 +5,18 @@ from pybricks.tools import wait
 
 # ---------------- go_to ----------------
 
-async def go_to(robot, stops):
+async def go_to(robot, stops, allow_backward=False):
     """Drive through a list of stops.
     Waypoints are (x, y). The LAST stop may be (x, y, heading):
-    if it has a heading, turn in place to face it when we arrive."""
+    if it has a heading, turn in place to face it when we arrive.
+    allow_backward=True: the robot may back up to a stop that is behind
+    it, instead of turning around (see robot.drive_to).
+    One place without brackets also works: go_to(robot, mission_05.START)"""
+    if isinstance(stops[0], (int, float)):  # one place, not a list of places
+        stops = [stops]
     robot.set_speed(100)                    # undo any mission speed changes
     for stop in stops:
-        await robot.drive_to(stop[0], stop[1])
+        await robot.drive_to(stop[0], stop[1], allow_backward)
     last = stops[-1]
     if len(last) == 3:
         await robot.turn_to(last[2])
