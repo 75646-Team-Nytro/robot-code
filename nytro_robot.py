@@ -22,18 +22,27 @@ REAR_MOTOR_PORT = Port.C
 LEFT_COLOR_PORT = Port.B
 RIGHT_COLOR_PORT = Port.F
 
-WHEEL_DIAMETER = 85.5    # mm
-WHEEL_TRACK = 141.7      # mm
+WHEEL_DIAMETER = 87.21   # mm, measured by validation_wheel_diameter (Dec 15)
+WHEEL_TRACK = 144.6      # mm, measured by validation_wheel_track (Dec 15)
 
 # ---------------- battery (millivolts) ----------------
-BATTERY_FULL = 8400
-BATTERY_LOW = 6500
+BATTERY_FULL = 7000
+BATTERY_NOMINAL = 6800 
+BATTERY_LOW = 6400
 BATTERY_CRITICAL = 6000
 
 # ---------------- attachments (ATTACHMENT degrees) ----------------
 ATTACHMENT_UP = 180   # "as high as possible" -- tune on the robot
 HOME_SPEED = -150     # attachment deg/s toward the ground (flip sign if it goes UP)
 HOME_POWER = 40       # % power limit, so it pushes gently into the ground
+
+# ---------------- driving ----------------
+TURN_RATE = 100           # degrees per second (Pybricks default: 201)
+TURN_ACCELERATION = 400   # degrees per second squared (Pybricks default: 905)
+                          # slower turns overshoot less. set_speed() and go_to
+                          # always come back to these.
+BACKUP_ANGLE = 90     # drive_to(..., allow_backward=True) backs up when the
+                      # target is more than this many degrees off the nose
 
 # The hub name must contain "nytro", e.g. "Nytro-1"
 CHECK_HUB_NAME = True
@@ -93,7 +102,8 @@ class Robot(DriveBase):
         super().__init__(self.left_wheel, self.right_wheel,
                          WHEEL_DIAMETER, WHEEL_TRACK)
         self.use_gyro(True)
-        self.normal_settings = self.settings()   # remember Pybricks defaults
+        self.settings(turn_rate=TURN_RATE, turn_acceleration=TURN_ACCELERATION)
+        self.normal_settings = self.settings()   # "normal" = these, for set_speed()
 
         self.front_attachment = Attachment(FRONT_MOTOR_PORT, self.BASIC_GEAR_RATIO)
         self.rear_attachment = Attachment(REAR_MOTOR_PORT, self.BASIC_GEAR_RATIO)
@@ -112,14 +122,24 @@ class Robot(DriveBase):
     def start_at(self, location):
         """Robot is placed here by hand (jig, wall, or test spot).
         Sets the location AND resets the gyro to its heading.
-        Also zeroes both attachments: attachments must be in their start spot.
-        Waits until the robot is sitting still first (light blinks orange)."""
+        Waits until the robot is sitting still first (light blinks orange).
+        Does NOT touch the attachments: see zero_attachments() and home()."""
         self.wait_until_still()
         self.location = location
         self.reset(0, location[2])              # drive base heading
         self.hub.imu.reset_heading(location[2]) # gyro heading
-        self.front_attachment.reset_angle(0)
-        self.rear_attachment.reset_angle(0)
+
+    def zero_attachments(self, front=True, rear=True):
+        """Make the attachment's current position its 0.
+        front, rear: True = zero that attachment (the default), False = leave it.
+          robot.zero_attachments()             # both
+          robot.zero_attachments(True, False)  # front only
+          robot.zero_attachments(False, True)  # rear only
+        (To find 0 by lowering an attachment to the ground: home().)"""
+        if front:
+            self.front_attachment.reset_angle(0)
+        if rear:
+            self.rear_attachment.reset_angle(0)
 
     def wait_until_still(self, max_ms=3000):
         """Wait until the gyro says the robot is not moving.
@@ -165,19 +185,40 @@ class Robot(DriveBase):
         dy = y - self.location[1]          # cm west
         await self.turn_to(degrees(atan2(-dy, dx)))
 
-    async def drive_to(self, x, y):
-        """Face (x, y), then drive straight to it (Pybricks move_by)."""
+    async def drive_to(self, x, y, allow_backward=False):
+        """Drive to the spot (x, y).
+        allow_backward=False (normal): face (x, y), drive forward (move_by).
+        allow_backward=True: if (x, y) is more than BACKUP_ANGLE degrees
+        off the nose, point the REAR at it and back up instead -- a
+        smaller turn. Prints a line in the console when it backs up."""
         dx = x - self.location[0]          # cm north
         dy = y - self.location[1]          # cm west
-        if sqrt(dx * dx + dy * dy) < 0.5:
+        distance_cm = sqrt(dx * dx + dy * dy)
+        if distance_cm < 0.5:
             return
-        await self.move_by(dx * 10, dy * 10)             # cm -> mm
+
+        target = degrees(atan2(-dy, dx))                   # heading to (x, y)
+        off_nose = (target - self.heading() + 180) % 360 - 180
+
+        if allow_backward and abs(off_nose) > BACKUP_ANGLE:
+            print("Backing up to ({:.1f}, {:.1f})".format(x, y))
+            await self.turn_to(target + 180)               # rear faces (x, y)
+            await self.straight(-distance_cm * 10)         # cm -> mm
+        else:
+            await self.move_by(dx * 10, dy * 10)           # cm -> mm
         self.location = (x, y, self.heading() % 360)
 
         # Backup, if move_by ever misbehaves -- the old way:
         #   await self.face(x, y)
-        #   await self.straight(sqrt(dx * dx + dy * dy) * 10)
-        #   self.location = (x, y, self.location[2])
+        #   await self.straight(distance_cm * 10)
+
+    async def move(self, north, west, allow_backward=False):
+        """Move BY an amount from where the robot is now (cm), like
+        Pybricks move_by but in cm and it keeps robot.location up to date.
+        Minus north = south, minus west = east.
+          await robot.move(12, -13)    # 12 cm north, 13 cm east"""
+        await self.drive_to(self.location[0] + north,
+                            self.location[1] + west, allow_backward)
 
     # ---------------- tracked moves ----------------
     # straight() and arc() move the robot like normal, then update
@@ -258,15 +299,19 @@ class Robot(DriveBase):
         print("*************************************")
         print("NYTRO:", self.name)
         if mv >= BATTERY_FULL:
-            print("Battery: Fully charged", volts)
+            print("Battery: ", volts, "- Fully charged")
+            self.battery_color = Color.GREEN
+        elif mv >= BATTERY_NOMINAL:
+            print("Battery: ", volts, "- Nominal")
             self.battery_color = Color.GREEN
         elif mv >= BATTERY_LOW:
-            print("Battery: Nominal", volts)
-            self.battery_color = Color.GREEN
-        elif mv >= BATTERY_CRITICAL:
-            print("Battery: LOW - charge after this run", volts)
+            print("Battery: ", volts, "- Low")
             self.battery_color = Color.YELLOW
+        elif mv >= BATTERY_CRITICAL:
+            print("Battery: ", volts, "!!CRITICAL!! Stop and charge battery")
+            self.battery_color = Color.RED
         else:
+            print("Battery: ", volts, "!!WARNING!! !!WARNING!! STOP AND CHARGE BATTERY")
             print("Battery: WARNING - charge NOW, robot may not work right", volts)
             self.battery_color = Color.RED
             self.hub.speaker.beep(1000, 500)
