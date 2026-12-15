@@ -2,19 +2,19 @@
 # Attachment: FRONT motor, CUSTOM gear ratio.
 
 from pybricks.tools import multitask, run_task, wait
-
-
-START = (9.5, 151.7, 90)     # x, y (cm), facing north
-END = (9.5, 162.1)
+from field import RED_HOME_EAST
+# mission_01 can only start at RED_HOME_EAST
+START = RED_HOME_EAST     # x, y (cm), facing east
+END = RED_HOME_EAST
 
 
 async def mission(robot):
-    # robot is already at START, in blue launch area facing east
+    # robot is already at START, in red launch area facing east
     # no attachments. Goal is just to push the red scan marker until the drone can say off the mat when the robot back away 
 
-    await robot.straight(200)            # east 50 cm
+    await robot.straight(500)            # east 50 cm
     await wait(250)
-    await robot.straight(-300)           # backup to show the drone is up in the air
+    await robot.straight(-500)           # backup to show the drone is up in the air
 
    # robot is now at END
 

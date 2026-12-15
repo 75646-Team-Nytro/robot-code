@@ -1,63 +1,38 @@
 # run_1.py  (owned by the Mission Strategist)
-# Trip plan: BLUE_HOME_NORTH -> Mission 6 -> follow line -> Mission 9
-#            -> Mission 5 -> RED_END
+# Trip plan: RED_HOME_EAST -> Mission 01: Drone Survey -> RED_HOME_NORTH
 
 from pybricks.tools import run_task, multitask
 from nytro_robot import Robot
 from navigation import go_to, find_line, follow_line_until_turn, check_location
-from field import BLUE_HOME_NORTH, LEAVE_BLUE_NORTH, BLUE_END, RED_END, LINE_GOAL, LINE_TURN
-import mission_06
-import mission_09
-import mission_05
+from field import RED_HOME_EAST, LEAVE_RED_EAST, RED_END
+import mission_01
 
 robot = Robot()
-robot.start_at(BLUE_HOME_NORTH)        # robot in the jig, facing north
-robot.front_attachment.set_ratio(robot.CUSTOM_GEAR_RATIO)   # Mission 5's front attachment
+robot.start_at(RED_HOME_EAST)        # robot in the jig, facing east
+# Decide what to do do with any attachments
+# robot.front_attachment.set_ratio(robot.CUSTOM_GEAR_RATIO)   # Uncomment if you need to use the custom gear ratio
+# Do we need a function that sets the motor/attachment angle to 0?
 
 
 async def main():
-    # ---- Find 0 for both attachments: lower each one to the ground ----
-    await robot.front_attachment.home()
-    await robot.rear_attachment.home()
+    # Mission 01 starts directly from the RED_HOME_EAST (Jig) corrdinate.
+    robot.location = mission_01.START
+    # ---- Mission 1: Drone Survey ----
+    if mission_01.START == RED_HOME_EAST:
+        await mission_01.mission(robot)
+    else:
+        print('WARNING: Expected mission to start at RED_HOME_START (', RED_HOME_EAST, ').')
+        print('         Actual mission start location from mission.START (', mission_01.START, ').')
+        await mission_01.mission(robot)
+    check_location(robot, mission_01.END, "Mission 1 END")
+    robot.location = mission_01.END
 
-    # ---- Leave the jig: EXACTLY 20 cm straight north, no turning,
-    #      raising both attachments on the way ----
-    await multitask(
-        robot.straight(200),
-        robot.front_attachment.raise_up(),
-        robot.rear_attachment.raise_up(),
-    )
-    robot.location = LEAVE_BLUE_NORTH
+    # ---- ADD MORE MISIONS HERE ----
+    
 
-    # ---- Mission 6: Leafcutter Frenzy ----
-    await go_to(robot, [mission_06.START])
-    check_location(robot, mission_06.START, "Mission 6 START")
-    await mission_06.mission(robot)
-    check_location(robot, mission_06.END, "Mission 6 END")
-    robot.location = mission_06.END
 
-    # ---- Find the black line and follow it to the bend ----
-    await find_line(robot, toward=LINE_GOAL)
-    await follow_line_until_turn(robot, robot.left_color_sensor)
-    robot.location = LINE_TURN
-
-    # ---- Mission 9: raise the platform ----
-    await go_to(robot, [mission_09.START])
-    check_location(robot, mission_09.START, "Mission 9 START")
-    await mission_09.mission(robot)
-    check_location(robot, mission_09.END, "Mission 9 END")
-    robot.location = mission_09.END
-
-    # ---- Mission 5: Reaching Roots ----
-    await go_to(robot, [mission_05.START])
-    check_location(robot, mission_05.START, "Mission 5 START")
-    await mission_05.mission(robot)
-    check_location(robot, mission_05.END, "Mission 5 END")
-    robot.location = mission_05.END
-
-    # ---- Go home: pick where this run ends ----
-    # await go_to(robot, [BLUE_END])     # back to the blue launch area
-    await go_to(robot, [RED_END])        # over to the red launch area
+    # ---- Go home:  ----
+    # Robot ends ast home so there is no need to call await go_to(robot, [RED_END])
 
 
 run_task(main())

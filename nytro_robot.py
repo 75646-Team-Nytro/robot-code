@@ -31,11 +31,15 @@ BATTERY_LOW = 6500
 BATTERY_CRITICAL = 6000
 
 # ---------------- attachments (ATTACHMENT degrees) ----------------
-ATTACHMENT_UP = 180   # "as high as possible" -- tune on the robot
+ATTACHMENT_UP = 110   # "as high as possible" -- tune on the robot
 HOME_SPEED = -150     # attachment deg/s toward the ground (flip sign if it goes UP)
 HOME_POWER = 40       # % power limit, so it pushes gently into the ground
 
 # ---------------- driving ----------------
+TURN_RATE = 100           # degrees per second (Pybricks default: 201)
+TURN_ACCELERATION = 400   # degrees per second squared (Pybricks default: 905)
+                          # slower turns overshoot less. set_speed() and go_to
+                          # always come back to these.
 BACKUP_ANGLE = 90     # drive_to(..., allow_backward=True) backs up when the
                       # target is more than this many degrees off the nose
 
@@ -97,7 +101,8 @@ class Robot(DriveBase):
         super().__init__(self.left_wheel, self.right_wheel,
                          WHEEL_DIAMETER, WHEEL_TRACK)
         self.use_gyro(True)
-        self.normal_settings = self.settings()   # remember Pybricks defaults
+        self.settings(turn_rate=TURN_RATE, turn_acceleration=TURN_ACCELERATION)
+        self.normal_settings = self.settings()   # "normal" = these, for set_speed()
 
         self.front_attachment = Attachment(FRONT_MOTOR_PORT, self.BASIC_GEAR_RATIO)
         self.rear_attachment = Attachment(REAR_MOTOR_PORT, self.BASIC_GEAR_RATIO)

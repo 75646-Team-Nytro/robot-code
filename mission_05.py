@@ -1,25 +1,44 @@
 # mission_05.py  -- Reaching Roots
 # Attachment: FRONT motor, CUSTOM gear ratio.
 
-from pybricks.tools import multitask, run_task
+from pybricks.tools import multitask, run_task, wait
+from field import LEAVE_RED_NORTH
 
-START = (80, 160, 0)     # x, y (cm), facing north
-END = (85, 160, 0)
+START = (71,164,0)     # x, y (cm), facing north
+END = (71, 169)
 
 
 async def mission(robot):
     # robot is already at START, facing north
-    robot.front_attachment.set_ratio(robot.CUSTOM_GEAR_RATIO)
-    await robot.front_attachment.run_to(0)          # attachment was raised for travel: lower to 0
-
-    await robot.straight(100)            # north 10 cm, to (90, 160)
-    await robot.front_attachment.run_to(90)         # raise the attachment 0 -> 90 degrees
-
-    # back up 5 cm to END while lowering the attachment, at the same time
+    # Raise the attachment to approach angle and move in
+   
     await multitask(
-        robot.straight(-50),
-        robot.front_attachment.run_to(0),
+        robot.straight(110),
+        robot.front_attachment.run_to(27),
     )
+    # Turn to position attachment
+    await robot.turn(20)
+
+    # flip the roots up and over
+    await wait(500)
+    motor = robot.front_attachment.motor
+    normal = motor.control.limits()
+    motor.control.limits(acceleration=20000)
+    await motor.run_target(normal[0], 90 * robot.front_attachment.ratio)
+    motor.control.limits(*normal)
+    await wait(500)
+    
+    # back up to mission END
+    robot.hub.display.char('@')
+    await multitask(
+        robot.front_attachment.run_to(0),
+        robot.straight(-100),
+    )
+   
+    await robot.hub.speaker.beep(500, 300)
+    #########################
+    # END of Tyler's code
+    #########################
     # robot is now at END
 
 
@@ -28,6 +47,8 @@ if __name__ == "__main__":
     from nytro_robot import Robot
     from navigation import check_location
     robot = Robot()
+    robot.front_attachment.home()
     robot.start_at(START)
     run_task(mission(robot))
+    robot.front_attachment.run_to(0)
     check_location(robot, END, "Mission 5 END")   # did we end where END says?
