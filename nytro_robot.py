@@ -22,16 +22,17 @@ REAR_MOTOR_PORT = Port.C
 LEFT_COLOR_PORT = Port.B
 RIGHT_COLOR_PORT = Port.F
 
-WHEEL_DIAMETER = 85.5    # mm
-WHEEL_TRACK = 141.7      # mm
+WHEEL_DIAMETER = 87.21   # mm, measured by validation_wheel_diameter (Dec 15)
+WHEEL_TRACK = 144.6      # mm, measured by validation_wheel_track (Dec 15)
 
 # ---------------- battery (millivolts) ----------------
-BATTERY_FULL = 8400
-BATTERY_LOW = 6500
+BATTERY_FULL = 7000
+BATTERY_NOMINAL = 6800 
+BATTERY_LOW = 6400
 BATTERY_CRITICAL = 6000
 
 # ---------------- attachments (ATTACHMENT degrees) ----------------
-ATTACHMENT_UP = 110   # "as high as possible" -- tune on the robot
+ATTACHMENT_UP = 180   # "as high as possible" -- tune on the robot
 HOME_SPEED = -150     # attachment deg/s toward the ground (flip sign if it goes UP)
 HOME_POWER = 40       # % power limit, so it pushes gently into the ground
 
@@ -211,6 +212,14 @@ class Robot(DriveBase):
         #   await self.face(x, y)
         #   await self.straight(distance_cm * 10)
 
+    async def move(self, north, west, allow_backward=False):
+        """Move BY an amount from where the robot is now (cm), like
+        Pybricks move_by but in cm and it keeps robot.location up to date.
+        Minus north = south, minus west = east.
+          await robot.move(12, -13)    # 12 cm north, 13 cm east"""
+        await self.drive_to(self.location[0] + north,
+                            self.location[1] + west, allow_backward)
+
     # ---------------- tracked moves ----------------
     # straight() and arc() move the robot like normal, then update
     # robot.location from how far the wheels went and the gyro.
@@ -290,15 +299,19 @@ class Robot(DriveBase):
         print("*************************************")
         print("NYTRO:", self.name)
         if mv >= BATTERY_FULL:
-            print("Battery: Fully charged", volts)
+            print("Battery: ", volts, "- Fully charged")
+            self.battery_color = Color.GREEN
+        elif mv >= BATTERY_NOMINAL:
+            print("Battery: ", volts, "- Nominal")
             self.battery_color = Color.GREEN
         elif mv >= BATTERY_LOW:
-            print("Battery: Nominal", volts)
-            self.battery_color = Color.GREEN
-        elif mv >= BATTERY_CRITICAL:
-            print("Battery: LOW - charge after this run", volts)
+            print("Battery: ", volts, "- Low")
             self.battery_color = Color.YELLOW
+        elif mv >= BATTERY_CRITICAL:
+            print("Battery: ", volts, "!!CRITICAL!! Stop and charge battery")
+            self.battery_color = Color.RED
         else:
+            print("Battery: ", volts, "!!WARNING!! !!WARNING!! STOP AND CHARGE BATTERY")
             print("Battery: WARNING - charge NOW, robot may not work right", volts)
             self.battery_color = Color.RED
             self.hub.speaker.beep(1000, 500)

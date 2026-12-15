@@ -6,7 +6,7 @@
 #               -> Mission 05: Leafcutter Frenzy
 #               -> BLUE_END
 # Attachment: Mission 06 & 09 combo in Front
-from pybricks.tools import run_task, multitask
+from pybricks.tools import run_task, multitask, wait
 from nytro_robot import Robot
 from navigation import go_to, find_line, follow_line_until_turn, check_location
 from field import *
@@ -29,6 +29,7 @@ robot.front_attachment.set_ratio(robot.CUSTOM_GEAR_RATIO)   # Mission 5's front 
 
 
 async def main():
+    '''
     # ---- Find 0 for front attachment: lower to the ground (0) ----
     await robot.front_attachment.home()
     # ---- rear attachment not used
@@ -57,26 +58,62 @@ async def main():
     )
 
     check_location(robot, mission_09.START, "Mission 9 START")
-    raise SystemExit
     await mission_09.mission(robot)
     check_location(robot, mission_09.END, "Mission 9 END")
     robot.location = mission_09.END
-
+    '''
     # ---- Mission 6: Leafcutter Frenzy ----
-    await go_to(robot, [mission_06.START])
-    check_location(robot, mission_06.START, "Mission 6 START")
-    await mission_06.mission(robot)
-    check_location(robot, mission_06.END, "Mission 6 END")
-    robot.location = mission_06.END
+    #  The code to move from Mission 9 to mission 6 is custom
+    # GO_TO MISSION 6
+    # Go around the seeds of renewal
+    robot.start_at(mission_09.END)        # REMOVE AFTER VALIDATING GO_TO
+    check_location(robot, mission_09.END, "Mission 9 END")
+    waypoint_1 = (91.5, 88.5, 135)
+    await go_to(robot, (waypoint_1))
+    check_location(robot, waypoint_1, "Waypoint_1")
+    xarc = 110
+    xangle = 30
+    forward = 350
+    xarc2 = -250
+    xangle2 = -75`
+    await robot.arc(xarc, angle=xangle)
+    await robot.straight(forward)
+    await robot.arc(xarc2, angle=xangle2)
     '''
-    #Skipping the line following
-    # ---- Find the black line and follow it to the bend ----
-    await find_line(robot, toward=LINE_GOAL)
-    await follow_line_until_turn(robot, robot.left_color_sensor)
-    robot.location = LINE_TURN
-    '''
+    
+    check_location(robot, (79, 132.5, 42.4), 'Checkpoint #1')
+    raise SystemExit
+    
+    #################################################
+    robot.start_at((79.0, 132.5, 43.9))  
+    # Each step: move BY (north cm, west cm) from where the robot is now.
+    # Minus north = south, minus west = east.
+    await robot.move(12, -13)          # 12 north, 13 east
+    await robot.turn_to(155)
+    
+    await robot.move(-33, -13.5)       # 33 south, 13.5 east
+    await robot.turn_to(90)            # face east
+    await robot.move(-3.5, -34)        # 3.5 south, 34 east
+    await robot.turn_to(180)           # face south
+    robot.settings(straight_speed=120)
+    
+    # Drive a backward curve to complete Frenzy Leaves
+    await robot.arc(-700, angle=-48)
+    # Move forward to clear the mission
+
+
+    ############### original code
+    #await go_to(robot, [mission_06.START])
+    #check_location(robot, mission_06.START, "Mission 6 START")
+    #await mission_06.mission(robot)
+    #check_location(robot, mission_06.END, "Mission 6 END")
+    #robot.location = mission_06.END
+    ###################  end original code
+ 
+
     # ---- Go home: pick where this run ends ----
     await go_to(robot, [BLUE_END])     # back to the blue launch area
+    '''
     
 
 run_task(main())

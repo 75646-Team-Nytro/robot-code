@@ -3,8 +3,8 @@
 
 from pybricks.tools import wait, run_task
 
-START = (67, 144, 0)     # x, y (cm), facing north68, 200-59
-END = (67, 144)       # CHECK: see note below
+START = (70, 142, 0)     # x, y (cm), facing north68, 200-59
+END = (70, 142, 0)       # CHECK: see note below
 
 
 async def mission(robot):
@@ -29,3 +29,8 @@ if __name__ == "__main__":
     robot.start_at(START)
     run_task(mission(robot))
     check_location(robot, END, "Mission 9 END")   # did we end where END says?
+    ########################################################################
+    # NOTE: check_location for mission_09 is not expected to work because
+    #       The robot will spin it's wheels to get the platform to the top
+    #       This causes the internal tracking to be off 
+    ########################################################################
