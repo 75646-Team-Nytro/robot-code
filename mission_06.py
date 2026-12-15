@@ -3,18 +3,22 @@
 
 from pybricks.tools import run_task
 
-START = (92, 65.8, 235)  # x, y (cm), facing southwest (235)
+START = (85, 62, 227)    # x, y (cm), facing southwest (225)
 END = (92, 65.8, 235)    # back where we started
 
 
-async def mission(robot):
-    # robot is already at START, facing southwest
-    robot.set_speed(33)              # 1/3 speed
-    await robot.straight(-183)       # back up 18.3 cm (northeast) to (102.5, 50.87)
-    robot.set_speed(100)
-    await robot.straight(183)        # forward 18.3 cm, back to END
-    # robot is now at END
-
+async def mission():
+    # Go around the seeds of renewal
+    drive_base.move_by(dx=120, dy=-130)
+    drive_base.turn(155, absolute=True)
+    drive_base.move_by(dx=-330, dy=-135)
+    drive_base.turn(90, absolute=True)
+    drive_base.move_by(dx=-35, dy=-340)
+    drive_base.turn(180, absolute=True)
+    drive_base.settings(straight_speed=120)
+    # Drive a backward curve to complete Frenzy Leaves
+    drive_base.arc(-700, angle=-48)
+    # Move forward to clear the mission
 
 # Test this mission alone: put the robot on START by hand, run this file.
 if __name__ == "__main__":
