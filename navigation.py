@@ -10,7 +10,7 @@ from pybricks.tools import wait
 # the robot inside a wall.
 MAP_X_MAX = 114     # cm north (south wall to north wall)
 MAP_Y_MAX = 200     # cm west  (east end of the mat to west end of the mat)
-WALL_MARGIN = 9     # cm from the axle to the back of the robot
+WALL_MARGIN = 8.5     # cm from the axle to the back of the robot
 HOME_STRIP = 17     # cm of bare table east and west of the mat (MEASURE)
                     # rulebook: about 171 mm. Used only with allow_home_strips.
 
