@@ -33,8 +33,8 @@ BATTERY_CRITICAL = 6000
 
 # ---------------- attachments (ATTACHMENT degrees) ----------------
 ATTACHMENT_UP = 180   # "as high as possible" -- tune on the robot
-HOME_SPEED = -150     # attachment deg/s toward the ground (flip sign if it goes UP)
-HOME_POWER = 40       # % power limit, so it pushes gently into the ground
+HOME_SPEED = -50     # attachment deg/s toward the ground (flip sign if it goes UP), default -150
+HOME_POWER = 20       # % power limit, so it pushes gently into the ground, default t 40
 
 # ---------------- driving ----------------
 TURN_RATE = 100           # degrees per second (Pybricks default: 201)
