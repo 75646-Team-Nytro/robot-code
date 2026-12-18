@@ -4,16 +4,61 @@
 from pybricks.tools import wait
 
 # ---------------- go_to ----------------
+# The mat, in cm from the blue corner. Stops are the DRIVE-AXLE MIDPOINT,
+# so each stop must stay WALL_MARGIN away from every wall: the back of
+# the robot is 9 cm behind the axle, so a stop closer than that would put
+# the robot inside a wall.
+MAP_X_MAX = 114     # cm north (south wall to north wall)
+MAP_Y_MAX = 200     # cm west  (east end of the mat to west end of the mat)
+WALL_MARGIN = 8.5     # cm from the axle to the back of the robot
+HOME_STRIP = 17     # cm of bare table east and west of the mat (MEASURE)
+                    # rulebook: about 171 mm. Used only with allow_home_strips.
 
-async def go_to(robot, stops, allow_backward=False):
+
+def check_stops(stops, allow_home_strips=False):
+    """Stop the program with a clear message if any stop is too close to
+    a wall or off the mat. go_to() calls this BEFORE the robot moves.
+    Normal limits:   x from 9 to 105,  y from 9 to 191.
+    allow_home_strips=True also allows the bare table at the east and
+    west ends (y from -8 to 208), for a mission reached through home."""
+    x_min = WALL_MARGIN
+    x_max = MAP_X_MAX - WALL_MARGIN
+    y_min = WALL_MARGIN
+    y_max = MAP_Y_MAX - WALL_MARGIN
+    if allow_home_strips:
+        y_min = WALL_MARGIN - HOME_STRIP
+        y_max = MAP_Y_MAX + HOME_STRIP - WALL_MARGIN
+    for number, stop in enumerate(stops, 1):
+        x, y = stop[0], stop[1]
+        problems = []
+        if x < x_min:
+            problems.append("x is less than " + str(x_min))
+        if x > x_max:
+            problems.append("x is more than " + str(x_max))
+        if y < y_min:
+            problems.append("y is less than " + str(y_min))
+        if y > y_max:
+            problems.append("y is more than " + str(y_max))
+        if problems:
+            message = ("go_to stop " + str(number) + " " + str(stop) +
+                       " is too close to a wall or off the mat: " +
+                       ", ".join(problems))
+            print("ERROR:", message)
+            raise ValueError(message)
+
+
+async def go_to(robot, stops, allow_backward=False, allow_home_strips=False):
     """Drive through a list of stops.
     Waypoints are (x, y). The LAST stop may be (x, y, heading):
     if it has a heading, turn in place to face it when we arrive.
     allow_backward=True: the robot may back up to a stop that is behind
     it, instead of turning around (see robot.drive_to).
+    allow_home_strips=True: stops may be on the bare table east and west
+    of the mat (see check_stops).
     One place without brackets also works: go_to(robot, mission_05.START)"""
     if isinstance(stops[0], (int, float)):  # one place, not a list of places
         stops = [stops]
+    check_stops(stops, allow_home_strips)   # every stop safe? (before moving)
     robot.set_speed(100)                    # undo any mission speed changes
     for stop in stops:
         await robot.drive_to(stop[0], stop[1], allow_backward)
