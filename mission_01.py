@@ -12,9 +12,9 @@ async def mission(robot):
     # robot is already at START, in red launch area facing east
     # no attachments. Goal is just to push the red scan marker until the drone can say off the mat when the robot back away 
 
-    await robot.straight(500)            # east 50 cm
+    await robot.straight(501)            # east 50 cm
     await wait(250)
-    await robot.straight(-500)           # backup to show the drone is up in the air
+    await robot.straight(-501)           # backup to show the drone is up in the air
 
    # robot is now at END
 
