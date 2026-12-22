@@ -25,8 +25,8 @@ async def mission(robot):
     # Raise the arm to clear the mission and move forward
     robot.settings(straight_speed=250)
     await multitask(
-        arm.run_to(8, speed=83),
-        robot.straight(250),
+        arm.run_to(9, speed=83),
+        robot.straight(400),
     )
 
     # Slow down for the final approach, until the robot touches the mission
@@ -44,7 +44,7 @@ async def mission(robot):
     # Drop the arm to its rest while backing away
     robot.settings(straight_speed=250)
     await multitask(
-        robot.straight(-180),
+        robot.straight(-350),
         arm.run_to(ARM_REST, speed=30),
     )
 
