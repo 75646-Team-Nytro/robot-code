@@ -45,7 +45,7 @@ BACKUP_ANGLE = 90     # drive_to(..., allow_backward=True) backs up when the
                       # target is more than this many degrees off the nose
 
 # The hub name must contain "nytro", e.g. "Nytro-1"
-CHECK_HUB_NAME = True
+CHECK_HUB_NAME = False
 
 
 class Attachment:
