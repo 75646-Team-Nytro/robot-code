@@ -4,32 +4,38 @@
 from pybricks.tools import multitask, run_task, wait
 from field import LEAVE_RED_NORTH
 
-START = (71,173.5,0)     # x, y (cm), facing north
+START = (71,173,3)     # x, y (cm), facing north
 END = (71, 173.5)
-
+ARM_SLACK = 8
 
 async def mission(robot):
     # robot is already at START, facing north
     # Raise the attachment to approach angle and move in
    
     await multitask(
-        robot.straight(110),
-        robot.front_attachment.run_to(27),
+        robot.straight(120),
+        robot.front_attachment.run_to(25 + ARM_SLACK),
     )
     # Turn to position attachment
-    await robot.turn(20)
+    await robot.turn(10)
+    await wait(500)
+    #await robot.straight(-18)
 
     # flip the roots up and over
     await wait(500)
     motor = robot.front_attachment.motor
     normal = motor.control.limits()
     motor.control.limits(acceleration=20000)
-    await motor.run_target(normal[0], 90 * robot.front_attachment.ratio)
+    await multitask(
+        motor.run_target(normal[0], 80 * robot.front_attachment.ratio),
+        robot.straight(10)
+    )
     motor.control.limits(*normal)
     await wait(500)
     
     # back up to mission END
     robot.hub.display.char('@')
+    await robot.turn_to(0)
     await multitask(
         robot.front_attachment.run_to(0),
         robot.straight(-100),
