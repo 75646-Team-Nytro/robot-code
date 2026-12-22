@@ -47,7 +47,7 @@ async def main():
     # ---- Mission 5: Reaching Roots ----
     await go_to(robot, mission_05.START)
     check_location(robot, mission_05.START, "Mission 5 START")
-    await mission_05.mission(robot)
+    #await mission_05.mission(robot)
     check_location(robot, mission_05.END, "Mission 5 END")
     robot.location = mission_05.END
 
@@ -58,6 +58,7 @@ async def main():
         go_to(robot, [mission_09.START]),
     )
     check_location(robot, mission_09.START, "Mission 9 START")
+    import me
     await mission_09.mission(robot)
     check_location(robot, mission_09.END, "Mission 9 END")
     robot.location = mission_09.END
