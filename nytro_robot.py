@@ -32,9 +32,9 @@ BATTERY_LOW = 6400
 BATTERY_CRITICAL = 6000
 
 # ---------------- attachments (ATTACHMENT degrees) ----------------
-ATTACHMENT_UP = 180   # "as high as possible" -- tune on the robot
+ATTACHMENT_UP = 135   # "as high as possible" -- tune on the robot
 HOME_SPEED = -50     # attachment deg/s toward the ground (flip sign if it goes UP), default -150
-HOME_POWER = 20       # % power limit, so it pushes gently into the ground, default t 40
+HOME_POWER = 35       # % power limit, so it pushes gently into the ground, default t 40
 
 # ---------------- driving ----------------
 TURN_RATE = 100           # degrees per second (Pybricks default: 201)
@@ -80,6 +80,9 @@ class Attachment:
         await self.motor.run_until_stalled(HOME_SPEED * self.ratio,
                                            Stop.COAST, HOME_POWER)
         self.reset_angle(0)
+        print("Attachment zeroed")
+        print(HOME_SPEED, "Speed")
+        print(HOME_POWER, "Power")
 
     def raise_up(self, speed=300):
         """Raise the attachment to ATTACHMENT_UP (as high as it should go). Use with await."""
