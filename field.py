@@ -28,7 +28,7 @@ LEAVE_BLUE_WEST = (BLUE_HOME_WEST[0], BLUE_HOME_WEST[1] + 20)      # 20 cm west
 # Red launch (red corner = 0, 200)
 RED_HOME_NORTH = (9, 191.5, NORTH)       # MEASURE with the jig
 RED_HOME_EAST = (9, 191.5, EAST)        # MEASURE with the jig
-LEAVE_RED_NORTH = (RED_HOME_NORTH[0] + 20, RED_HOME_NORTH[1])      # 20 cm north
+LEAVE_RED_NORTH = (RED_HOME_NORTH[0] + 15.5, RED_HOME_NORTH[1])      # 20 cm north
 LEAVE_RED_EAST = (RED_HOME_EAST[0], RED_HOME_EAST[1] - 20)         # 20 cm east
 
 # Where a run ends (drive in and stop; no heading needed)
