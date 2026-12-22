@@ -50,8 +50,6 @@ async def main():
     await mission_05.mission(robot)
     check_location(robot, mission_05.END, "Mission 5 END")
     robot.location = mission_05.END
-    raise SystemExit
-
 
     # ---- Mission 9: raise the platform ----
     await multitask(
@@ -59,27 +57,17 @@ async def main():
         go_to(robot, [mission_09.START]),
     )
     check_location(robot, mission_09.START, "Mission 9 START")
-    import me
     await mission_09.mission(robot)
     check_location(robot, mission_09.END, "Mission 9 END")
     robot.location = mission_09.END
 
     # ---- Mission 6: Leafcutter Frenzy ----
-    #  The code to move from Mission 9 to mission 6 is custom
-    # GO_TO MISSION 6
     robot.start_at(mission_09.END)        # REMOVE AFTER VALIDATING GO_TO
-    check_location(robot, mission_09.END, "Mission 9 END")
-    waypoint_1 = (91.5, 88.5, 135)
-    await go_to(robot, (waypoint_1))
-    check_location(robot, waypoint_1, "Waypoint_1")
+    await go_to(robot, (91.5, 88.5, 135))
+    # Arcs keep the 35 cm robot clear of the center model -- don't straighten them
     await robot.arc(110, 30)
-    check_location(robot, (86.1, 85.7, 168.5), "Waypoint_2")
     await robot.straight(350)
-    check_location(robot, (52.1, 77.7, 165.1), "Waypoint_3")
     await robot.arc(-227, -60)
-    check_location(robot, (74.4, 71.2, 227.6), "Waypoint_4")
-    waypoint_5 = (74.4, 70.7, 227.3)
-    check_location(robot, (waypoint_5), "Waypoint_5")
     await go_to(robot, mission_06.START, allow_backward=True)
     check_location(robot, mission_06.START, "Mission 6 START")
     await mission_06.mission(robot)
