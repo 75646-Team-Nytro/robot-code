@@ -74,7 +74,7 @@ async def main():
     check_location(robot, mission_06.END, "Mission 6 END")
 
     # ---- Go home: pick where this run ends ----
-    await go_to(robot, (25, 25))   # BLUE_HOME
+    await go_to(robot, (29, 8.5))   # BLUE_HOME
     seconds = timer.time() / 1000
     minutes = int(seconds // 60)
     seconds = seconds % 60
