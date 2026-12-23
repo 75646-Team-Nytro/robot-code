@@ -11,6 +11,11 @@ ARM_SLACK = 8
 async def mission(robot):
     # robot is already at START, facing north
     # Raise the attachment to approach angle and move in
+    # Below is for testing
+    await self.motor.run_until_stalled(HOME_SPEED * self.ratio,
+                                           Stop.COAST, HOME_POWER)
+        self.reset_angle(0)
+    # Remove above when not testing
    
     await multitask(
         robot.straight(120),
@@ -28,7 +33,7 @@ async def mission(robot):
     motor.control.limits(acceleration=20000)
     await multitask(
         motor.run_target(normal[0], 80 * robot.front_attachment.ratio),
-        robot.straight(10)
+        robot.arc(-330,10)
     )
     motor.control.limits(*normal)
     await wait(500)
