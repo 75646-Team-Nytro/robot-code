@@ -1,0 +1,27 @@
+# mission_06.py  -- Leafcutter Frenzy
+# Attachment: Built into the REAR of the robot.
+
+from pybricks.tools import run_task, wait
+from navigation import check_location
+
+
+START = (85, 67, 227)    # x, y (cm), facing southwest (227)
+END =   (85, 67)         # back where we started
+
+
+async def mission(robot):
+    robot.settings(straight_speed=120)
+    await robot.straight(-120)    
+    await wait(2000)
+    await robot.straight(120) 
+    check_location(robot, END, "Mission 6 END")
+
+
+    # Test this mission alone: put the robot on START by hand, run this file.
+if __name__ == "__main__":
+    from nytro_robot import Robot
+    from navigation import check_location
+    robot = Robot()
+    robot.start_at(START)
+    run_task(mission(robot))
+    check_location(robot, END, "Mission 6 END") 
