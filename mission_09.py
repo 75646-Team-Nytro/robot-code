@@ -3,15 +3,15 @@
 
 from pybricks.tools import wait, run_task
 
-START = (70, 142, 0)     # x, y (cm), facing north68, 200-59
-END = (70, 142, 0)       # CHECK: see note below
+START = (66, 142, 0)     # x, y (cm), facing north68, 200-59
+END = (66, 142, 0)       # CHECK: see note below
 
 
 async def mission(robot):
     # move forward to raise the platform
     await wait(1000)
-    robot.settings(straight_acceleration=1000, straight_speed=175)
-    await robot.straight(160)
+    robot.settings(straight_acceleration=1000, straight_speed=500)
+    await robot.straight(330)
     # give the tree time to settle
     await wait(1000)
     # mission complete. back up and get ready for the next mission
