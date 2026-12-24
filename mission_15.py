@@ -1,68 +1,25 @@
-# mission_15.py  -- Biocentric Architecture
-# Closes the sunroof and opens the compost door.
-# Attachment: FRONT motor, CUSTOM gear ratio (36/28 * 28/12 = 3.0).
-# Robot with this attachment: 38.5 cm long (29 cm in front of the axle).
-#
-# The RUN FILE gets the arm ready before this mission (see the test below):
-#   set the CUSTOM gear ratio, home() the arm, then reset_angle(-25).
-# After that, arm angles are measured FROM LEVEL:
-#   0 = arm level, 90 = straight up, -25 = back down on its rest.
+# pybricks blocks file:{"blocks":{"languageVersion":0,"blocks":[{"type":"blockGlobalSetup","id":"bjK,wS1MYO7aiYkFSwd{","x":30,"y":-41,"deletable":false,"next":{"block":{"type":"variables_set_prime_hub","id":".$}=K0lq$PP$IKmOBiE+","extraState":{"optionLevel":0},"fields":{"VAR":"prime hub"},"next":{"block":{"type":"variables_set_motor","id":":9)cKA}0@x~6LWPz~:4x","fields":{"VAR":"leftwheel"},"inputs":{"PORT":{"shadow":{"type":"blockParametersPort","id":"YBcAtRz(.BX/kj{H`Pld","fields":{"NAME":"A"}}},"POSITIVE_DIRECTION":{"shadow":{"type":"blockParametersDirection","id":"o;oGmMZD?sna0t^]^}G^","fields":{"SELECTION":"Direction.COUNTERCLOCKWISE"}}}},"next":{"block":{"type":"variables_set_motor","id":"y-wahe^dnhFsVF,=/*vb","fields":{"VAR":"rightwheel"},"inputs":{"PORT":{"shadow":{"type":"blockParametersPort","id":"NSZ4q/=([V6)U6I-|m3*","fields":{"NAME":"E"}}},"POSITIVE_DIRECTION":{"shadow":{"type":"blockParametersDirection","id":":8PoqjHR09,`F2F0(-/h","fields":{"SELECTION":"Direction.CLOCKWISE"}}}},"next":{"block":{"type":"variables_set_drive_base","id":"ljoGwV+37H,APu$r7[;X","fields":{"VAR":"drive base"},"inputs":{"VAR":{"shadow":{"type":"variables_get_motor_device","id":"nA8aK_TF.!9t$Fw!NlRm","fields":{"VAR":"leftwheel"}}},"VAR2":{"shadow":{"type":"variables_get_motor_device","id":"$jqgG%e/}iK/%$7PNs2~","fields":{"VAR":"rightwheel"}}},"VALUE0":{"shadow":{"type":"unit_distance","id":"GCyvt5,!_H3os2]iA0Lh","fields":{"VALUE0":88}}},"VALUE1":{"shadow":{"type":"unit_distance","id":"s.CHi%4EC.`u$?6MD02Z","fields":{"VALUE0":114}}}},"next":{"block":{"type":"variables_set_motor","id":"0V|M(;Kcq}?Ok[hX2+74","fields":{"VAR":"front motor"},"inputs":{"PORT":{"shadow":{"type":"blockParametersPort","id":"THzjYq,Xw]A7~,MYs}#H","fields":{"NAME":"D"}}},"POSITIVE_DIRECTION":{"shadow":{"type":"blockParametersDirection","id":"tj|2gD5V)u|SiS-MvCmW","fields":{"SELECTION":"Direction.CLOCKWISE"}}}}}}}}}}}}}}},{"type":"blockGlobalStart","id":"3tJe|AWl0baN(wH9a$@.","x":17,"y":342,"deletable":false,"next":{"block":{"type":"blockDriveBaseConfigure","id":"fKh2nq#yeen:Wg1#@qK6","fields":{"METHOD":"DRIVEBASE_STRAIGHT_SPEED"},"inputs":{"VAR":{"shadow":{"type":"variables_get_drive_base_device","id":"wM_LQHIxDwD^*II?whI{","fields":{"VAR":"drive base"}}},"ARG0":{"shadow":{"type":"unit_speed","id":"H3n%92G8X/MWxccxPOnF","fields":{"VALUE0":900}}}},"next":{"block":{"type":"blockMotorRun","id":"uh[%aayen-=]@{!XSzX)","fields":{"METHOD":"MOTOR_RUN_FOR"},"inputs":{"VAR":{"shadow":{"type":"variables_get_motor_device","id":"$P)A`Hn^_xo/a[x3v_;)","fields":{"VAR":"front motor"}}},"VALUE0":{"shadow":{"type":"unit_angularVelocity","id":"*g(FJHQlUTEbzR0@v8)G","fields":{"VALUE0":560}}},"ANGLE":{"shadow":{"type":"unit_angle","id":"qN9rw6^5Ueh}gkESBZRl","fields":{"VALUE0":90}}},"THEN":{"shadow":{"type":"parameters_stop_4","id":"dn|R0o9Ii6oJ$Gj{!}7o","fields":{"VALUE":"Stop.HOLD"}}}},"next":{"block":{"type":"blockDriveBaseMove","id":"@c!wR*ImYl`SAi]KHUjT","fields":{"METHOD":"DRIVEBASE_MOVE_STRAIGHT"},"inputs":{"VAR":{"shadow":{"type":"variables_get_drive_base_device","id":"8wvR^5/P[U}HmdST=%d8","fields":{"VAR":"drive base"}}},"ARG0":{"shadow":{"type":"unit_distance","id":"TcaeMDTv+SR~C@e$5Kk+","fields":{"VALUE0":460}}},"THEN":{"shadow":{"type":"parameters_stop_4","id":"@m4;uL4=e/bo%{u.dB1s","fields":{"VALUE":"Stop.HOLD"}}}},"next":{"block":{"type":"blockMotorRun","id":"p5:+Op1.5zQF)@2e2gP_","fields":{"METHOD":"MOTOR_RUN_FOR"},"inputs":{"VAR":{"shadow":{"type":"variables_get_motor_device","id":"`]wN84#LUsqAY`f{SE4c","fields":{"VAR":"front motor"}}},"VALUE0":{"shadow":{"type":"unit_angularVelocity","id":"m?;.dJYf2GsLEIL^sO{q","fields":{"VALUE0":500}}},"ANGLE":{"shadow":{"type":"unit_angle","id":"7^1yi`-E3,}E(9owbj~Z","fields":{"VALUE0":-90}}},"THEN":{"shadow":{"type":"parameters_stop_4","id":"1@[7TAC?st!eZOF|oa3o","fields":{"VALUE":"Stop.HOLD"}}}},"next":{"block":{"type":"blockWaitTime","id":".=(StI_H]R4AKs|lq{I}","inputs":{"VALUE0":{"shadow":{"type":"unit_time","id":",3vq!Sb)h!TNkG^c7dtK","fields":{"VALUE0":0}}}},"next":{"block":{"type":"blockDriveBaseMove","id":"LOy:-9yrj[tf]P4{gEcq","fields":{"METHOD":"DRIVEBASE_MOVE_STRAIGHT"},"inputs":{"VAR":{"shadow":{"type":"variables_get_drive_base_device","id":",~Pc1Aj7vMUnfFl/:QN:","fields":{"VAR":"drive base"}}},"ARG0":{"shadow":{"type":"unit_distance","id":"}f0`L}(S+ZGVm%Yixa_C","fields":{"VALUE0":-80}}},"THEN":{"shadow":{"type":"parameters_stop_4","id":"*a0@R}oPV3QMs1jvU.tj","fields":{"VALUE":"Stop.HOLD"}}}},"next":{"block":{"type":"blockMotorRun","id":"v]uZ)/$;_D6g?mlNZlk$","fields":{"METHOD":"MOTOR_RUN_FOR"},"inputs":{"VAR":{"shadow":{"type":"variables_get_motor_device","id":"vg@/Z;:hTNlj2VY,;i|U","fields":{"VAR":"front motor"}}},"VALUE0":{"shadow":{"type":"unit_angularVelocity","id":"`U}xt^S6z-b*3t8Me@=w","fields":{"VALUE0":500}}},"ANGLE":{"shadow":{"type":"unit_angle","id":"Wwl@t9Q)JwWu/E[(sekU","fields":{"VALUE0":90}}},"THEN":{"shadow":{"type":"parameters_stop_4","id":"aHf/%]`5K_SQ[1YTSuw8","fields":{"VALUE":"Stop.HOLD"}}}},"next":{"block":{"type":"blockDriveBaseMove","id":"4)3mgDt.@i#ZDenoxtNw","fields":{"METHOD":"DRIVEBASE_MOVE_STRAIGHT"},"inputs":{"VAR":{"shadow":{"type":"variables_get_drive_base_device","id":"+To{n/3f`$Hg(W;TVYkz","fields":{"VAR":"drive base"}}},"ARG0":{"shadow":{"type":"unit_distance","id":"?bI$m,)3cOF[NN+s2]!v","fields":{"VALUE0":-380}}},"THEN":{"shadow":{"type":"parameters_stop_4","id":"VV6}bXN|{,n_oc4[y_E]","fields":{"VALUE":"Stop.HOLD"}}}},"next":{"block":{"type":"blockMotorRun","id":"eUo/f@{.Z:Kt7?-J5@V:","fields":{"METHOD":"MOTOR_RUN_FOR"},"inputs":{"VAR":{"shadow":{"type":"variables_get_motor_device","id":"1nV.E9Yy=Amw)7m3~!qV","fields":{"VAR":"front motor"}}},"VALUE0":{"shadow":{"type":"unit_angularVelocity","id":"6Y!RK%R_ECI}onL9/3Yt","fields":{"VALUE0":900}}},"ANGLE":{"shadow":{"type":"unit_angle","id":"~iMO$X2wT)#^2@E^f-(^","fields":{"VALUE0":-90}}},"THEN":{"shadow":{"type":"parameters_stop_4","id":"~5LO|E;J06kg,!U#8b/9","fields":{"VALUE":"Stop.HOLD"}}}}}}}}}}}}}}}}}}}}}}},{"type":"variables_set_motor","id":"Xi9r^qGKh3F$Cr4O]8FG","x":-328,"y":276,"disabledReasons":["ORPHANED_BLOCK"],"fields":{"VAR":"back_motor"},"inputs":{"PORT":{"shadow":{"type":"blockParametersPort","id":"Fj=,J{O-zyjp_*][WmBm","fields":{"NAME":"B"}}},"POSITIVE_DIRECTION":{"shadow":{"type":"blockParametersDirection","id":"nBr~hxl]Ati)-JhG:Bj~","fields":{"SELECTION":"Direction.CLOCKWISE"}}}}}]},"info":{"type":"pybricks","version":"3.0.0"},"workspaceOptions":{"scrollX":386,"scrollY":174,"scale":0.293}}
+from pybricks.hubs import PrimeHub
+from pybricks.parameters import Direction, Port, Stop
+from pybricks.pupdevices import Motor
+from pybricks.robotics import DriveBase
+from pybricks.tools import wait
 
-from pybricks.tools import multitask, run_task
-
-START = (0, 0, 0)     # TODO: x, y (cm), heading -- measure on the mat
-END = (0, 0, 0)       # TODO: 5 cm in front of START, same heading
-                      # (the robot drives 30 cm in and backs up 25 cm)
-
-ARM_REST = -25        # arm back down on its rest
+# Set up.
+prime_hub = PrimeHub()
+leftwheel = Motor(Port.A, Direction.COUNTERCLOCKWISE)
+rightwheel = Motor(Port.E, Direction.CLOCKWISE)
+drive_base = DriveBase(leftwheel, rightwheel, 88, 114)
+front_motor = Motor(Port.D, Direction.CLOCKWISE)
 
 
-async def mission(robot):
-    arm = robot.front_attachment
-    arm.set_ratio(robot.CUSTOM_GEAR_RATIO)
-    await arm.home()
-    arm.reset_angle(ARM_REST)    # rest is 8° below level + 17° of gear slack
-    # Raise the arm to clear the mission and move forward
-    robot.settings(straight_speed=250)
-    await multitask(
-        arm.run_to(9, speed=83),
-        robot.straight(400),
-    )
-
-    # Slow down for the final approach, until the robot touches the mission
-    robot.settings(straight_speed=50)
-    await robot.straight(50)
-
-    # Lower the arm, then back up: closes the sunroof and opens the compost door
-    await arm.run_to(ARM_REST, speed=100)
-    await robot.straight(-70)
-
-    # Raise the arm and back up to clear the mission
-    await arm.run_to(8, speed=100)
-    await robot.straight(-50)
-
-    # Drop the arm to its rest while backing away
-    robot.settings(straight_speed=250)
-    await multitask(
-        robot.straight(-350),
-        arm.run_to(ARM_REST, speed=30),
-    )
-
-    robot.set_speed(100)    # put the normal speeds back for the next mission
-
-
-# Test this mission alone: put the robot on START by hand, run this file.
-if __name__ == "__main__":
-    from nytro_robot import Robot
-    robot = Robot()
-    robot.start_at(START)
-
-    async def test():
-        # Same arm setup the run file does
-        arm = robot.front_attachment
-        arm.set_ratio(robot.CUSTOM_GEAR_RATIO)
-        await arm.home()
-        arm.reset_angle(-25)
-        await mission(robot)
-
-    run_task(test())
+# The main program starts here.
+drive_base.settings(straight_speed=900)
+front_motor.run_angle(560, 90)
+drive_base.straight(460)
+front_motor.run_angle(500, -90)
+wait(0)
+drive_base.straight(-80)
+front_motor.run_angle(500, 90)
+drive_base.straight(-380)
+front_motor.run_angle(900, -90)
