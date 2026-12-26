@@ -1,7 +1,7 @@
 # run_2.py  (owned by the Mission Strategist)
 # Trip plan: RED_HOME_NORTH -> Mission 03: Flip the Rock -> RED_HOME
 
-from pybricks.tools import run_task, multitask
+from pybricks.tools import run_task, multitask, StopWatch
 from nytro_robot import Robot
 from navigation import go_to, check_location
 from field import RED_HOME_NORTH, LEAVE_RED_NORTH, RED_END
@@ -22,6 +22,6 @@ async def main():
  
  
     # ---- Go home: pick where this run ends ----
-    await go_to(robot, [RED_END])        # over to the red launch area
+    #await go_to(robot, [RED_END])        # over to the red launch area
 
 run_task(main())

@@ -38,3 +38,4 @@ RED_END = (RED_HOME_NORTH[0], RED_HOME_NORTH[1])
 # The black line between Mission 6 and Mission 9
 LINE_GOAL = (80, 130)         # head this way to find the line
 LINE_TURN = (82, 118)         # MEASURE: where the line bends southwest
+print("**field constants have been imported**")

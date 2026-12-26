@@ -135,3 +135,4 @@ def check_location(robot, expected, label):
         print("  PROBLEM:", ", ".join(problems))
     else:
         print("  OK")
+print("**navigation functions have been imported**")

@@ -13,6 +13,7 @@ from field import *
 import mission_05
 import mission_09
 import mission_06
+import mission_07
 
 robot = Robot()
 robot.settings(turn_rate=100, turn_acceleration=400) #defaults are 201, 905
@@ -25,7 +26,7 @@ if print_settings:
     print(settings[1], ': straight acceleration')
     print(settings[2], ': turn rate')
     print(settings[3], ': turn acceleration')
- 
+
 robot.start_at(RED_HOME_NORTH)        # robot in red home without jig, facing north
 robot.front_attachment.set_ratio(robot.CUSTOM_GEAR_RATIO)   # Mission 5's front attachment
 
@@ -50,8 +51,6 @@ async def main():
     await mission_05.mission(robot)
     check_location(robot, mission_05.END, "Mission 5 END")
     robot.location = mission_05.END
-    raise SystemExit
-
 
     # ---- Mission 9: raise the platform ----
     await multitask(
@@ -59,34 +58,32 @@ async def main():
         go_to(robot, [mission_09.START]),
     )
     check_location(robot, mission_09.START, "Mission 9 START")
-    import me
     await mission_09.mission(robot)
     check_location(robot, mission_09.END, "Mission 9 END")
     robot.location = mission_09.END
 
     # ---- Mission 6: Leafcutter Frenzy ----
-    #  The code to move from Mission 9 to mission 6 is custom
-    # GO_TO MISSION 6
     robot.start_at(mission_09.END)        # REMOVE AFTER VALIDATING GO_TO
-    check_location(robot, mission_09.END, "Mission 9 END")
-    waypoint_1 = (91.5, 88.5, 135)
-    await go_to(robot, (waypoint_1))
-    check_location(robot, waypoint_1, "Waypoint_1")
+    await go_to(robot, (91.5, 88.5, 135))
+    # Arcs keep the 35 cm robot clear of the center model -- don't straighten them
     await robot.arc(110, 30)
-    check_location(robot, (86.1, 85.7, 168.5), "Waypoint_2")
     await robot.straight(350)
-    check_location(robot, (52.1, 77.7, 165.1), "Waypoint_3")
     await robot.arc(-227, -60)
-    check_location(robot, (74.4, 71.2, 227.6), "Waypoint_4")
-    waypoint_5 = (74.4, 70.7, 227.3)
-    check_location(robot, (waypoint_5), "Waypoint_5")
     await go_to(robot, mission_06.START, allow_backward=True)
     check_location(robot, mission_06.START, "Mission 6 START")
     await mission_06.mission(robot)
     check_location(robot, mission_06.END, "Mission 6 END")
+    
+    # ---- Mission 7: HumongusFungus ----
+    robot.start_at(mission_06.END) 
+    await go_to(robot, mission_07.START, allow_backward=True)
+    check_location(robot, mission_07.START, "Mission 7 START")
+    await mission_07.mission(robot)
+    check_location(robot, mission_06.END, "Mission 7 END")
 
+  
     # ---- Go home: pick where this run ends ----
-    await go_to(robot, (25, 25))   # BLUE_HOME
+    await go_to(robot, (29, 8.5), allow_backward=True)   # BLUE_HOME
     seconds = timer.time() / 1000
     minutes = int(seconds // 60)
     seconds = seconds % 60

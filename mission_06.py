@@ -6,7 +6,7 @@ from navigation import check_location
 
 
 START = (85, 67, 227)    # x, y (cm), facing southwest (227)
-END =   (85, 67)         # back where we started
+END =   (88, 67, 227)         # back where we started
 
 
 async def mission(robot):
