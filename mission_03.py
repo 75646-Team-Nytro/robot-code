@@ -5,7 +5,7 @@ from pybricks.tools import multitask, run_task, wait, StopWatch
 from field import NORTH, RED_HOME_NORTH
 # mission_03 can only start at in RED_HOME custom location
 START = (9, 190.7, NORTH)     # x, y (cm), facing north
-END = (30, 190.7)
+END = (9, 190.7, NORTH)
 
 async def mission(robot):
     timer = StopWatch()

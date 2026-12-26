@@ -5,7 +5,7 @@ from pybricks.tools import multitask, run_task, wait
 from field import LEAVE_RED_NORTH
 
 START = (71,173,3)     # x, y (cm), facing north
-END = (71, 173.5)
+END = (73.2, 172.5, 0)
 ARM_SLACK = 8
 
 async def mission(robot):

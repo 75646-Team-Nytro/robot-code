@@ -320,3 +320,4 @@ class Robot(DriveBase):
             self.hub.speaker.beep(1000, 500)
         print("*************************************")
         self.hub.light.on(self.battery_color)
+print("**nytro_robot class has been imported**")

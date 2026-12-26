@@ -13,6 +13,7 @@ from field import *
 import mission_05
 import mission_09
 import mission_06
+import mission_07
 
 robot = Robot()
 robot.settings(turn_rate=100, turn_acceleration=400) #defaults are 201, 905
@@ -25,7 +26,7 @@ if print_settings:
     print(settings[1], ': straight acceleration')
     print(settings[2], ': turn rate')
     print(settings[3], ': turn acceleration')
- 
+
 robot.start_at(RED_HOME_NORTH)        # robot in red home without jig, facing north
 robot.front_attachment.set_ratio(robot.CUSTOM_GEAR_RATIO)   # Mission 5's front attachment
 
@@ -72,9 +73,17 @@ async def main():
     check_location(robot, mission_06.START, "Mission 6 START")
     await mission_06.mission(robot)
     check_location(robot, mission_06.END, "Mission 6 END")
+    
+    # ---- Mission 7: HumongusFungus ----
+    robot.start_at(mission_06.END) 
+    await go_to(robot, mission_07.START, allow_backward=True)
+    check_location(robot, mission_07.START, "Mission 7 START")
+    await mission_07.mission(robot)
+    check_location(robot, mission_06.END, "Mission 7 END")
 
+  
     # ---- Go home: pick where this run ends ----
-    await go_to(robot, (29, 8.5))   # BLUE_HOME
+    await go_to(robot, (29, 8.5), allow_backward=True)   # BLUE_HOME
     seconds = timer.time() / 1000
     minutes = int(seconds // 60)
     seconds = seconds % 60
