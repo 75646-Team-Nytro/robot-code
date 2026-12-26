@@ -10,9 +10,11 @@ from pybricks.tools import run_task, multitask, wait, StopWatch
 from nytro_robot import Robot
 from navigation import go_to, find_line, follow_line_until_turn, check_location
 from field import *
-import mission_05
-import mission_09
+
 import mission_06
+import mission_09
+import mission_05
+import mission_07
 
 robot = Robot()
 robot.settings(turn_rate=100, turn_acceleration=400) #defaults are 201, 905
@@ -32,6 +34,7 @@ robot.front_attachment.set_ratio(robot.CUSTOM_GEAR_RATIO)   # Mission 5's front 
 
 async def main():
     timer = StopWatch()
+    
     # ---- Find 0 for front attachment: lower to the ground (0) ----
     await robot.front_attachment.home()
     # ---- rear attachment not used
@@ -47,7 +50,7 @@ async def main():
     # ---- Mission 5: Reaching Roots ----
     await go_to(robot, mission_05.START)
     check_location(robot, mission_05.START, "Mission 5 START")
-    await mission_05.mission(robot)
+    #await mission_05.mission(robot)
     check_location(robot, mission_05.END, "Mission 5 END")
     robot.location = mission_05.END
 
@@ -57,7 +60,7 @@ async def main():
         go_to(robot, [mission_09.START]),
     )
     check_location(robot, mission_09.START, "Mission 9 START")
-    await mission_09.mission(robot)
+    #await mission_09.mission(robot)
     check_location(robot, mission_09.END, "Mission 9 END")
     robot.location = mission_09.END
 
@@ -73,8 +76,17 @@ async def main():
     await mission_06.mission(robot)
     check_location(robot, mission_06.END, "Mission 6 END")
 
+    # ---- Mission 7: Humongous Fungus----
+    await wait(5000)
+    robot.start_at(mission_06.END) 
+    await go_to(robot, mission_07.START, allow_backward=True)
+    check_location(robot, mission_07.START, "Mission 7 START")
+    #await mission_07.mission(robot)
+
+
     # ---- Go home: pick where this run ends ----
-    await go_to(robot, (29, 8.5))   # BLUE_HOME
+    #await go_to(robot, (29, 8.5))   # BLUE_HOME
+    #
     seconds = timer.time() / 1000
     minutes = int(seconds // 60)
     seconds = seconds % 60

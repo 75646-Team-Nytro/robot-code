@@ -7,7 +7,7 @@ from pybricks.tools import run_task, wait
 # START comes from the original program, which left from about (10, 9.4).
 # field.py now has blue home at (9, 13). From there, the same drive ends at
 # (69.3, 44.4). MEASURE the real spot on the mat (drive-axle midpoint).
-START = (70.3, 40.8, 0)      # x, y (cm), facing north
+START = (70, 42, 0)      # x, y (cm), facing north
 END = (12.5, 19.6, 340)      # worked out from START and the moves below
 
 # How far the hook lifts, in ATTACHMENT degrees (0 = on the ground).
@@ -40,9 +40,7 @@ if __name__ == "__main__":
     from nytro_robot import Robot
     from navigation import check_location
     robot = Robot()
-    # CUSTOM gears on the robot? Remove the # from the next line:
-    # robot.front_attachment.set_ratio(robot.CUSTOM_GEAR_RATIO)
-    run_task(robot.front_attachment.home())
+    #run_task(robot.front_attachment.home())
     robot.start_at(START)
     run_task(mission(robot))
     check_location(robot, END, "Mission 7 END")   # did we end where END says?
