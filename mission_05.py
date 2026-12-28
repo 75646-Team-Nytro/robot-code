@@ -42,7 +42,7 @@ async def mission(robot):
     robot.hub.display.char('@')
     await robot.turn_to(0)
     await multitask(
-        robot.front_attachment.run_to(0),
+        robot.front_attachment.run_to(140),
         robot.straight(-100),
     )
    

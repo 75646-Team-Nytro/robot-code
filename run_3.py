@@ -58,21 +58,24 @@ async def main():
         go_to(robot, [mission_09.START]),
     )
     check_location(robot, mission_09.START, "Mission 9 START")
-    # await mission_09.mission(robot)
+    await mission_09.mission(robot)
     check_location(robot, mission_09.END, "Mission 9 END")
     robot.location = mission_09.END
 
     # ---- Mission 6: Leafcutter Frenzy ----
     robot.start_at(mission_09.END)        # REMOVE AFTER VALIDATING GO_TO
-    await go_to(robot, (91.5, 88.5, 135))
+    # await go_to(robot, (91.5, 88.5, 135))
+    await go_to(robot, (91.5, 83.5, 145))
+    raise SystemExit
     # Arcs keep the 35 cm robot clear of the center model -- don't straighten them
-    await robot.arc(110, 30)
+    await robot.arc(410, 65)
     await robot.straight(350)
     await robot.arc(-227, -60)
     await go_to(robot, mission_06.START, allow_backward=True)
     check_location(robot, mission_06.START, "Mission 6 START")
     await mission_06.mission(robot)
     check_location(robot, mission_06.END, "Mission 6 END")
+    raise SystemExit
     
     # ---- Mission 7: HumongusFungus ----
     robot.start_at(mission_06.END) 
