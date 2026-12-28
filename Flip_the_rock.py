@@ -22,6 +22,7 @@ left_color_sensor = ColorSensor(Port.B)
 right_color_sensor = ColorSensor(Port.F)
 
 # Code start.
-drive_base.settings(straight_speed=40)  # Slower speed in mm/s (try 80 to 150)
-drive_base.straight(210)
-
+drive_base.settings(straight_speed=100)  # Slower speed in mm/s (try 80 to 150)
+drive_base.straight(365)
+drive_base.settings(straight_speed=100)  # Slower speed in mm/s (try 80 to 150)
+drive_base.straight(-150)
