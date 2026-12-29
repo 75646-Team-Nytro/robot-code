@@ -1,43 +1,28 @@
-# mission_03.py  -- Flip the Rock
-# Attachment: Passive, on the front, no motor
+from pybricks.hubs import PrimeHub
+from pybricks.pupdevices import Motor, ColorSensor
+from pybricks.parameters import Button, Color, Direction, Port, Side, Stop
+from pybricks.robotics import DriveBase
+from pybricks.tools import wait, StopWatch
 
-from pybricks.tools import multitask, run_task, wait, StopWatch
-from field import NORTH, RED_HOME_NORTH
-# mission_03 can only start at in RED_HOME custom location
-START = (9, 190.7, NORTH)     # x, y (cm), facing north
-END = (9, 190.7, NORTH)
+# Set up.
+prime_hub = PrimeHub()
+WHEEL_DIAMETER = 62.4
+WHEEL_TRACK = 144
+PIVOT_RADIUS = WHEEL_TRACK / 2
+FRONT_GEAR_RATIO = (36 / 28) * (12 / 20)
+BACK_GEAR_RATIO = (36 / 28) 
 
-async def mission(robot):
-    timer = StopWatch()
-    # robot is already at START, in red launch area facing north
-    # passive attachments. Goal is just to push the liftarm (beam) through the middle of the mission to drop the Research Flag 
+left_wheel = Motor(Port.A, Direction.COUNTERCLOCKWISE)
+right_wheel = Motor(Port.E, Direction.CLOCKWISE)
+front_motor = Motor(Port.D, Direction.CLOCKWISE)
+rear_motor = Motor(Port.C, Direction.CLOCKWISE)
 
-    robot.settings(65)  # Straight Speed of 40 mm/s is 13%, 80mm/s to 150mm/s is 26% to 49%)
-    await robot.straight(210)                # North 21cm
-    await wait(250)
-    await robot.straight(-210)                # North 21cm
-    # robot is now at END
-    #################################
-    # Mission Timer
-    #################################
-    seconds = timer.time() / 1000
-    minutes = int(seconds // 60)
-    seconds = seconds % 60
-    print("*************************************")
-    print("Run time: {}:{:04.1f}  ({} min {:.1f} s)".format(minutes, seconds, minutes, seconds))
-    print("*************************************")
-    
+drive_base = DriveBase(left_wheel, right_wheel, WHEEL_DIAMETER, WHEEL_TRACK)
+left_color_sensor = ColorSensor(Port.B)
+right_color_sensor = ColorSensor(Port.F)
 
-
-# Test this mission alone: put the robot on START by hand, run this file.
-if __name__ == "__main__":
-    from nytro_robot import Robot
-    from navigation import check_location
-    robot = Robot()
-    print('straight speed, straight acceleration, turn rate, turn acceleration -', robot.settings())
-    robot.start_at(START)
-    run_task(mission(robot))
-    check_location(robot, END, "Mission 03 - Flip the Rock END")   # did we end where END says?
-    print('straight speed, straight acceleration, turn rate, turn acceleration -', robot.settings())
-
-
+# Code start.
+drive_base.settings(straight_speed=100)  # Slower speed in mm/s (try 80 to 150)
+drive_base.straight(365)
+drive_base.settings(straight_speed=100)  # Slower speed in mm/s (try 80 to 150)
+drive_base.straight(-150)
