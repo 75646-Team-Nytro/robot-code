@@ -49,6 +49,7 @@ async def main():
     await go_to(robot, mission_05.START)
     check_location(robot, mission_05.START, "Mission 5 START")
     await mission_05.mission(robot)
+    await robot.front_attachment.home()
     await (robot.front_attachment.run_to(120))
     check_location(robot, mission_05.END, "Mission 5 END")
     robot.location = mission_05.END
