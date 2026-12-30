@@ -49,6 +49,7 @@ async def main():
     await go_to(robot, mission_05.START)
     check_location(robot, mission_05.START, "Mission 5 START")
     await mission_05.mission(robot)
+    await (robot.front_attachment.run_to(120))
     check_location(robot, mission_05.END, "Mission 5 END")
     robot.location = mission_05.END
 
@@ -58,7 +59,7 @@ async def main():
         go_to(robot, [mission_09.START]),
     )
     check_location(robot, mission_09.START, "Mission 9 START")
-    await mission_09.mission(robot)
+    # await mission_09.mission(robot)
     check_location(robot, mission_09.END, "Mission 9 END")
     go_to(robot, [mission_09.END])
 
@@ -73,12 +74,12 @@ async def main():
     check_location(robot, mission_06.START, "Mission 6 START")
     await mission_06.mission(robot)
     check_location(robot, mission_06.END, "Mission 6 END")
-    raise SystemExit
     
     # ---- Mission 7: HumongusFungus ----
     robot.start_at(mission_06.END) 
     await go_to(robot, mission_07.START, allow_backward=True)
     check_location(robot, mission_07.START, "Mission 7 START")
+    await robot.front_attachment.home()
     await mission_07.mission(robot)
     check_location(robot, mission_06.END, "Mission 7 END")
 

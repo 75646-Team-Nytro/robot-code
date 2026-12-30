@@ -37,14 +37,14 @@ async def mission(robot):
     )
     motor.control.limits(*normal)
     await wait(500)
-    await robot.straight(-10)
-    await (robot.front_attachment.run_to(140))
+    await robot.straight(-30)
+    await (robot.front_attachment.run_to(120))
     
     # back up to mission END
     robot.hub.display.char('@')
     await robot.turn_to(0)
     await (robot.straight(-100))
-    await (robot.front_attachment.run_to(140))
+    await (robot.front_attachment.run_to(120))
     await (robot.hub.speaker.beep(500, 300))
     #########################
     # END of Tyler's code
