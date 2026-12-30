@@ -4,6 +4,9 @@ from pybricks.parameters import Button, Color, Direction, Port, Side, Stop
 from pybricks.robotics import DriveBase
 from pybricks.tools import wait, StopWatch
 
+START = (65, 143, 0)     # x, y (cm), facing north68, 200-59
+END = (70, 142, 0)       # CHECK: see note below
+
 # Set up.
 prime_hub = PrimeHub()
 WHEEL_DIAMETER = 62.4
