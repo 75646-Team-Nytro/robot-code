@@ -5,14 +5,19 @@ from pybricks.tools import run_task, wait
 from navigation import check_location
 
 
-START = (85, 67, 227)    # x, y (cm), facing southwest (227)
+START = (76, 69.5, 227)    # x, y (cm), facing southwest (227)
 END =   (88, 67, 227)         # back where we started
 
 
 async def mission(robot):
     robot.settings(straight_speed=120)
-    await robot.straight(-120)    
+    print("backup 120")
+    await robot.straight(-120)
+    robot.settings(straight_speed=60)
+    await robot.straight(-105)    
     await wait(2000)
+    robot.settings(straight_speed=120)
+    print("forward 120")
     await robot.straight(120) 
     check_location(robot, END, "Mission 6 END")
 
