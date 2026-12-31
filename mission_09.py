@@ -3,7 +3,7 @@
 
 from pybricks.tools import wait, run_task
 
-START = (65, 143, 0)     # x, y (cm), facing north68, 200-59
+START = (65, 142.5, 0)     # x, y (cm), facing north68, 200-59
 END = (70, 142, 0)       # CHECK: see note below
 
 
