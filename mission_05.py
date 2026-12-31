@@ -39,7 +39,7 @@ async def mission(robot):
     motor.control.limits(*normal)
     await wait(500)
     await robot.front_attachment.run_to(70)
-    await wati (100)
+    await wait (100)
     await robot.front_attachment.run_to(120)
     
     # back up to mission END
