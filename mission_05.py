@@ -23,6 +23,7 @@ async def mission(robot):
     )
     # Turn to position attachment
     await robot.turn(10)
+    await robot.straight(-10)
     await wait(500)
     #await robot.straight(-18)
 
@@ -37,8 +38,9 @@ async def mission(robot):
     )
     motor.control.limits(*normal)
     await wait(500)
-    await robot.straight(-30)
-    await (robot.front_attachment.run_to(120))
+    await robot.front_attachment.run_to(70)
+    await wait (100)
+    await robot.front_attachment.run_to(120)
     
     # back up to mission END
     robot.hub.display.char('@')

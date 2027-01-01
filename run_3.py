@@ -60,7 +60,7 @@ async def main():
         go_to(robot, [mission_09.START]),
     )
     check_location(robot, mission_09.START, "Mission 9 START")
-    # await mission_09.mission(robot)
+    await mission_09.mission(robot)
     check_location(robot, mission_09.END, "Mission 9 END")
     go_to(robot, [mission_09.END])
 
