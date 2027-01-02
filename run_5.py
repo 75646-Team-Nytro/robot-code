@@ -14,7 +14,15 @@ import mission_13
 # Trip plan: BLUE_HOME_EAST -> Mission 13: Keystone Species
 
 async def main():
-    await mission_13.mission_13()
+    timer = StopWatch()
+    await mission_13
+    seconds = timer.time() / 1000
+    minutes = int(seconds // 60)
+    seconds = seconds % 60
+    print("**********************************************************************************************")
+    print("* RUN_5 Run time: {}:{:04.1f}  ({} min {:.1f} s)".format(minutes, seconds, minutes, seconds))
+    print("**********************************************************************************************")
+
     
 run_task(main())
 print("Run 5 is complete")

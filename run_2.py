@@ -11,6 +11,7 @@ robot = Robot()
 robot.start_at(mission_03.START)        # robot in home w/o jig, facing north
 
 async def main():
+    timer = StopWatch()
     # Mission 03 starts with a custom location inside the red launch area without a jig.
     robot.location = mission_03.START
     # ---- Mission 3: Flip the Rock ----
@@ -23,5 +24,11 @@ async def main():
  
     # ---- Go home: pick where this run ends ----
     #await go_to(robot, [RED_END])        # over to the red launch area
+    seconds = timer.time() / 1000
+    minutes = int(seconds // 60)
+    seconds = seconds % 60
+    print("**********************************************************************************************")
+    print("* RUN_2 Run time: {}:{:04.1f}  ({} min {:.1f} s)".format(minutes, seconds, minutes, seconds))
+    print("**********************************************************************************************")
 
 run_task(main())
