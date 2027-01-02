@@ -1,31 +1,44 @@
-from pybricks.hubs import PrimeHub
-from pybricks.pupdevices import Motor, ColorSensor
-from pybricks.parameters import Button, Color, Direction, Port, Side, Stop
-from pybricks.robotics import DriveBase
-from pybricks.tools import wait, StopWatch, multitask
+# mission_01.py  -- Drone Survey
+# Attachment: FRONT motor, CUSTOM gear ratio.
 
-START = (65, 143, 0)     # x, y (cm), facing north68, 200-59
-END = (70, 142, 0)       # CHECK: see note below
+from pybricks.tools import multitask, run_task, wait, StopWatch
+from field import RED_HOME_EAST
 
-# Set up.
-prime_hub = PrimeHub()
-WHEEL_DIAMETER = 62.4
-WHEEL_TRACK = 144
-PIVOT_RADIUS = WHEEL_TRACK / 2
-FRONT_GEAR_RATIO = (36 / 28) * (12 / 20)
-BACK_GEAR_RATIO = (36 / 28) 
+# mission_01 can only start at RED_HOME_EAST
+START = RED_HOME_EAST     # x, y (cm), facing east
+END = RED_HOME_EAST
 
-left_wheel = Motor(Port.A, Direction.COUNTERCLOCKWISE)
-right_wheel = Motor(Port.E, Direction.CLOCKWISE)
-front_motor = Motor(Port.D, Direction.CLOCKWISE)
-rear_motor = Motor(Port.C, Direction.CLOCKWISE)
 
-drive_base = DriveBase(left_wheel, right_wheel, WHEEL_DIAMETER, WHEEL_TRACK)
-left_color_sensor = ColorSensor(Port.B)
-right_color_sensor = ColorSensor(Port.F)
+async def mission(robot):
+    timer = StopWatch()
+    # robot is already at START, in red launch area facing east
+    # no attachments. Goal is just to push the red scan marker until the drone can say off the mat when the robot back away 
 
-# Code start.
-drive_base.settings(straight_speed=100)  # Slower speed in mm/s (try 80 to 150)
-await drive_base.straight(365)
-drive_base.settings(straight_speed=100)  # Slower speed in mm/s (try 80 to 150)
-await drive_base.straight(-150)
+    robot.settings(straight_speed=100)  # Slower speed in mm/s (try 80 to 150)    
+    await robot.straight(365)
+    robot.settings(straight_speed=100)  # Slower speed in mm/s (try 80 to 150)
+    await robot.straight(-150)
+
+  
+ 
+    #################################
+    # Mission Timer
+    #################################
+    seconds = timer.time() / 1000
+    minutes = int(seconds // 60)
+    seconds = seconds % 60
+    print("*************************************")
+    print("Run time: {}:{:04.1f}  ({} min {:.1f} s)".format(minutes, seconds, minutes, seconds))
+    print("*************************************")
+    # END OF MISSION 
+
+
+# Test this mission alone: put the robot on START by hand, run this file.
+if __name__ == "__main__":
+    from nytro_robot import Robot
+    from navigation import check_location
+    print("**mission_01 is being run in stand-alone mode**")
+    robot = Robot()
+    robot.start_at(START)
+    run_task(mission(robot))
+
