@@ -2,7 +2,7 @@ from pybricks.hubs import PrimeHub
 from pybricks.pupdevices import Motor, ColorSensor
 from pybricks.parameters import Button, Color, Direction, Port, Side, Stop
 from pybricks.robotics import DriveBase
-from pybricks.tools import wait, StopWatch
+from pybricks.tools import wait, StopWatch, multitask
 
 START = (65, 143, 0)     # x, y (cm), facing north68, 200-59
 END = (70, 142, 0)       # CHECK: see note below
@@ -26,6 +26,6 @@ right_color_sensor = ColorSensor(Port.F)
 
 # Code start.
 drive_base.settings(straight_speed=100)  # Slower speed in mm/s (try 80 to 150)
-drive_base.straight(365)
+await drive_base.straight(365)
 drive_base.settings(straight_speed=100)  # Slower speed in mm/s (try 80 to 150)
-drive_base.straight(-150)
+await drive_base.straight(-150)

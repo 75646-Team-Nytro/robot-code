@@ -90,9 +90,9 @@ async def main():
     seconds = timer.time() / 1000
     minutes = int(seconds // 60)
     seconds = seconds % 60
-    print("*************************************")
-    print("Run time: {}:{:04.1f}  ({} min {:.1f} s)".format(minutes, seconds, minutes, seconds))
-    print("*************************************")
+    print("**********************************************************************************************")
+    print("* RUN_3 Run time: {}:{:04.1f}  ({} min {:.1f} s)".format(minutes, seconds, minutes, seconds))
+    print("**********************************************************************************************")
     
    
 
